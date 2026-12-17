@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export default function FixedLogo() {
+export default function FixedLogo({ firstName, lastName }: { firstName: string; lastName: string }) {
   const [scrollY, setScrollY] = useState(0);
 
   const maxScroll = 300;
   const f = Math.min(1, scrollY / maxScroll);
 
-  const stablePart = "lucas";
-  const fadeable = "chabiron".split("");
+  const stablePart = firstName;
+  const fadeable = lastName.split("");
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);

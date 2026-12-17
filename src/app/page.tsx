@@ -1,6 +1,4 @@
-import lucas from "@/public/lucas.jpeg";
-import m from "@/public/m.jpeg";
-import kyushu from "@/public/kyushu.jpeg";
+import { getAlbums, getSite } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 import {
   HeroSection,
@@ -14,7 +12,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const items = await prisma.homepageItem.findMany({ orderBy: { sortOrder: "asc" } });
+  const items = await prisma.homepageItem.findMany({ where: { section: { in: ["currently", "past", "random"] } }, orderBy: { sortOrder: "asc" } });
 
   const currently = items
     .filter((i) => i.section === "currently")
@@ -34,18 +32,17 @@ export default async function Home() {
     .filter((i) => i.section === "random")
     .map((i) => ({ text: i.text, link: i.link! }));
 
-  const pics = [lucas, kyushu, m];
+  const { gallery } = await getAlbums();
+  const { homepage } = await getSite();
 
   return (
     <div className="container lg:mx-auto lg:w-2xl p-4">
-      <main className="flex-col">
-        <HeroSection />
-        <PhotoGallery images={pics} />
-        <CurrentlySection items={currently} />
-        <PastSection items={past} />
-        <RandomSection items={random} />
-        <FavoritesSection />
-      </main>
+      <HeroSection />
+      <PhotoGallery images={gallery} />
+      <CurrentlySection title={homepage.currently} items={currently} />
+      <PastSection title={homepage.past} items={past} />
+      <RandomSection title={homepage.random} items={random} />
+      <FavoritesSection />
     </div>
   );
 }

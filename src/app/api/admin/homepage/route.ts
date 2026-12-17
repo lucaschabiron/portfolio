@@ -8,7 +8,7 @@ function authorize(req: NextRequest) {
 export async function GET(req: NextRequest) {
   if (!authorize(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const items = await prisma.homepageItem.findMany({ orderBy: { sortOrder: "asc" } });
+  const items = await prisma.homepageItem.findMany({ where: { section: { in: ["currently", "past", "random"] } }, orderBy: { sortOrder: "asc" } });
 
   const toSection = (section: string) =>
     items
@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest) {
   const body = await req.json();
 
   await prisma.$transaction(async (tx) => {
-    await tx.homepageItem.deleteMany();
+    await tx.homepageItem.deleteMany({ where: { section: { in: ["currently", "past", "random"] } } });
 
     const items: {
       section: string;

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import SiteEditor from "@/components/admin/SiteEditor";
 import HomepageEditor from "@/components/admin/HomepageEditor";
 import ProjectsEditor from "@/components/admin/ProjectsEditor";
 import PostsEditor from "@/components/admin/PostsEditor";
 
-const TABS = ["Homepage", "Projects", "Posts"] as const;
+const TABS = ["Homepage", "Site", "Photos", "Projects", "Posts"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminPage() {
@@ -74,7 +75,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <div className="w-full max-w-4xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
         <button
@@ -89,7 +90,7 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="flex gap-1 border-b border-neutral-200 dark:border-neutral-700">
+      <div className="flex flex-wrap gap-1 border-b border-neutral-200 dark:border-neutral-700">
         {TABS.map((t) => (
           <button
             key={t}
@@ -105,6 +106,9 @@ export default function AdminPage() {
         ))}
       </div>
 
+      {(tab === "Site" || tab === "Photos") && (
+        <SiteEditor key={tab} fetcher={fetcher} photos={tab === "Photos"} />
+      )}
       {tab === "Homepage" && <HomepageEditor fetcher={fetcher} />}
       {tab === "Projects" && <ProjectsEditor fetcher={fetcher} />}
       {tab === "Posts" && <PostsEditor fetcher={fetcher} />}

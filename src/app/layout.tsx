@@ -1,4 +1,5 @@
 import "./globals.css";
+import { getAlbums, getSite } from "@/lib/site";
 import { DM_Sans } from "next/font/google";
 import { Navbar } from "@/components/global/nav";
 import FixedLogo from "@/components/global/FixedLogo";
@@ -11,10 +12,22 @@ const dmSans = DM_Sans({
   variable: "--font-sans",
 });
 
-export const metadata = {
-  title: "lucas chabiron",
-  description: "lucas , software engineer",
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  const { identity: { title, description } } = await getSite();
+  const { gallery } = await getAlbums();
+  const preview = gallery.find(image => image.featured);
+  return {
+    metadataBase: new URL("https://lucaschabiron.com"),
+    title,
+    description,
+    openGraph: {
+      title, description,
+      images: preview ? [{ url: preview.src, alt: preview.alt }] : [],
+    },
+  };
+}
 
 export const viewport = {
   width: "device-width",
@@ -26,7 +39,8 @@ interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  const { identity } = await getSite();
   return (
     <html lang="en" className={`${dmSans.variable} font-sans`} suppressHydrationWarning>
       <Script
@@ -42,7 +56,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           disableTransitionOnChange
         >
           <div className="flex flex-col min-h-screen">
-            <FixedLogo />
+            <FixedLogo firstName={identity.firstName} lastName={identity.lastName} />
             <div className="flex justify-center container mx-auto p-4">
               <Navbar />
             </div>

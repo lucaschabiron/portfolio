@@ -6,25 +6,22 @@ interface LinkedTextProps {
 }
 
 export default function LinkedText({ text, links = {} }: LinkedTextProps) {
-  const parts = text.split(/(@\w+)/g);
+  const [label, href] = Object.entries(links)[0] ?? [];
+  if (!label || !text.includes(label)) return <p>{text}</p>;
+
+  const start = text.indexOf(label);
   return (
     <p>
-      {parts.map((part, i) => {
-        if (part.startsWith("@") && links[part]) {
-          return (
-            <a
-              key={i}
-              href={links[part]}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              {part}
-            </a>
-          );
-        }
-        return <React.Fragment key={i}>{part}</React.Fragment>;
-      })}
+      {text.slice(0, start)}
+      <a
+        href={href}
+        target={href.startsWith("/") ? undefined : "_blank"}
+        rel="noopener noreferrer"
+        className="underline"
+      >
+        {label}
+      </a>
+      {text.slice(start + label.length)}
     </p>
   );
 }

@@ -1,18 +1,13 @@
-export default function ProjectsHeader() {
+import { getSite } from "@/lib/site";
+
+export default async function ProjectsHeader() {
+  const { pages } = await getSite();
   return (
     <>
-      <h1 className="text-3xl font-bold mb-2">projects</h1>
+      <h1 className="text-3xl font-bold mb-2">{pages.projectsHeading}</h1>
       <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-        Here are some of my projects. You can find more on{" "}
-        <a
-          href="https://www.github.com/lucaschabiron"
-          target="_blank"
-          rel="noopener noreferrer"
-          className=" underline"
-        >
-          @github/lucaschabiron
-        </a>
-        .
+        {pages.introduction}{" "}
+        {pages.profileUrl && <a href={pages.profileUrl} className="underline">{pages.profileLabel}</a>}
       </p>
     </>
   );

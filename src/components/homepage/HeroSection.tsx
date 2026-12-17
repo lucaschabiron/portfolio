@@ -1,12 +1,11 @@
-export default function HeroSection() {
+import { getSite } from "@/lib/site";
+
+export default async function HeroSection() {
+  const { homepage } = await getSite();
   return (
     <section>
-      <h1 className="font-bold text-xl mb-4">hi i&apos;m lucas 🇫🇷😄</h1>
-      <p className="tracking-wider">
-        twenty-something software engineer based in france. i&apos;m very
-        passionate about building things and i love to learn. <br />
-        right now i&apos;m probably coding, reading, or watching anime.
-      </p>
+      <h1 className="font-bold text-xl mb-4">{homepage.greeting}</h1>
+      <p className="tracking-wider whitespace-pre-line">{homepage.bio}</p>
     </section>
   );
 }

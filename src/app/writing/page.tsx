@@ -1,9 +1,11 @@
+import { getSite } from "@/lib/site";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function WritingPage() {
+  const { pages } = await getSite();
   const posts = await prisma.post.findMany({
     select: { slug: true, title: true, date: true },
     orderBy: { date: "desc" },
@@ -11,7 +13,7 @@ export default async function WritingPage() {
 
   return (
     <div className="container lg:mx-auto lg:w-2xl p-4">
-      <h1 className="text-3xl font-bold mb-6">writing</h1>
+      <h1 className="text-3xl font-bold mb-6">{pages.writingHeading}</h1>
       <ul>
         {posts.map((post) => (
           <li key={post.slug} className="mb-4">

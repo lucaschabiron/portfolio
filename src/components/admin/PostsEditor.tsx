@@ -62,16 +62,18 @@ export default function PostsEditor({ fetcher }: { fetcher: Fetcher }) {
     if (creating) {
       if (!draft.slug.trim() || !draft.title.trim()) return;
       const slug = draft.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
-      await fetcher("/api/admin/posts", {
+      const res = await fetcher("/api/admin/posts", {
         method: "POST",
         body: JSON.stringify({ slug, title: draft.title, description: draft.description, date: draft.date, content: draft.content }),
       });
+      if (!res.ok) return flash("Could not create post. Check the slug and content.");
       flash("Created");
     } else if (editingPost) {
-      await fetcher("/api/admin/posts", {
+      const res = await fetcher("/api/admin/posts", {
         method: "PUT",
         body: JSON.stringify({ slug: editingPost.slug, title: draft.title, description: draft.description, date: draft.date, content: draft.content }),
       });
+      if (!res.ok) return flash("Could not save post");
       flash("Saved");
     }
     cancel();
