@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 type Project = {
   id: number;
+  sortOrder: number;
   title: string;
   description: string;
   status: string;
@@ -16,7 +17,7 @@ type Fetcher = (url: string, options?: RequestInit) => Promise<Response>;
 export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
-  const [draft, setDraft] = useState({ title: "", description: "", status: "Active", tags: [] as string[], link: "" });
+  const [draft, setDraft] = useState({ title: "", description: "", status: "Active", tags: [] as string[], link: "", sortOrder: 0 });
   const [tagsInput, setTagsInput] = useState("");
   const [adding, setAdding] = useState(false);
   const [status, setStatus] = useState("");
@@ -40,14 +41,14 @@ export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
   };
 
   const startAdd = () => {
-    setDraft({ title: "", description: "", status: "Active", tags: [], link: "" });
+    setDraft({ title: "", description: "", status: "Active", tags: [], link: "", sortOrder: (projects.at(-1)?.sortOrder ?? -1) + 1 });
     setTagsInput("");
     setAdding(true);
     setEditing(null);
   };
 
   const startEdit = (project: Project) => {
-    setDraft({ title: project.title, description: project.description, status: project.status, tags: project.tags, link: project.link });
+    setDraft({ title: project.title, description: project.description, status: project.status, tags: project.tags, link: project.link, sortOrder: project.sortOrder });
     setTagsInput(project.tags.join(", "));
     setEditing(project.id);
     setAdding(false);
@@ -61,10 +62,12 @@ export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
   const saveDraft = async () => {
     const project = { ...draft, tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean) };
     if (adding) {
-      await fetcher("/api/admin/projects", { method: "POST", body: JSON.stringify(project) });
+      const res = await fetcher("/api/admin/projects", { method: "POST", body: JSON.stringify(project) });
+      if (!res.ok) return flash("Could not add project");
       flash("Added");
     } else if (editing !== null) {
-      await fetcher("/api/admin/projects", { method: "PUT", body: JSON.stringify({ id: editing, ...project }) });
+      const res = await fetcher("/api/admin/projects", { method: "PUT", body: JSON.stringify({ id: editing, ...project }) });
+      if (!res.ok) return flash("Could not update project");
       flash("Updated");
     }
     cancel();
@@ -101,10 +104,11 @@ export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
             placeholder="Title"
             className="w-full px-2 py-1.5 text-sm border border-neutral-300 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
           />
-          <input
+          <textarea
+            rows={4}
             value={draft.description}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-            placeholder="Description"
+            placeholder="Description (Markdown links supported)"
             className="w-full px-2 py-1.5 text-sm border border-neutral-300 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
           />
           <div className="flex gap-2">
@@ -123,6 +127,12 @@ export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
               className="flex-1 px-2 py-1.5 text-sm border border-neutral-300 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
             />
           </div>
+          <label className="flex items-center gap-2 text-sm">
+            Display order
+            <input type="number" value={draft.sortOrder}
+              onChange={e => setDraft({ ...draft, sortOrder: Number(e.target.value) })}
+              className="w-20 px-2 py-1 border rounded" />
+          </label>
           <input
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
@@ -152,7 +162,7 @@ export default function ProjectsEditor({ fetcher }: { fetcher: Fetcher }) {
             <div>
               <p className="font-medium text-sm">{p.title}</p>
               <p className="text-xs text-neutral-500">
-                {p.status} &middot; {p.tags.join(", ")}
+                {p.sortOrder} &middot; {p.status} &middot; {p.tags.join(", ")}
               </p>
             </div>
             <div className="flex gap-2">

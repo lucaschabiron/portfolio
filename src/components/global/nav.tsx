@@ -1,18 +1,14 @@
 import Link from "next/link";
 
-const navItems = {
-  "/": {
-    name: "home",
-  },
-  "/writing": {
-    name: "writing",
-  },
-  "/projects": {
-    name: "projects",
-  },
-};
+import { getSite } from "@/lib/site";
 
-export function Navbar() {
+export async function Navbar() {
+  const { identity } = await getSite();
+  const navItems = {
+    "/": { name: identity.home },
+    "/writing": { name: identity.writing },
+    "/projects": { name: identity.projects },
+  };
   return (
     <aside className="-ml-4 tracking-tight">
       <div className="lg:sticky lg:top-20">

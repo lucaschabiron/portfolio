@@ -93,6 +93,20 @@ export default function HomepageEditor({ fetcher }: { fetcher: Fetcher }) {
     });
   };
 
+  const moveButtons = (section: keyof HomepageData, index: number) => {
+    const move = (step: number) => {
+      const items = [...data[section]];
+      items.splice(index + step, 0, ...items.splice(index, 1));
+      setData({ ...data, [section]: items });
+    };
+    return (
+      <div className="flex flex-col">
+        <button aria-label="Move up" disabled={!index} onClick={() => move(-1)}>↑</button>
+        <button aria-label="Move down" disabled={index === data[section].length - 1} onClick={() => move(1)}>↓</button>
+      </div>
+    );
+  };
+
   const renderSection = (section: "currently" | "past") => (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -103,28 +117,29 @@ export default function HomepageEditor({ fetcher }: { fetcher: Fetcher }) {
       </div>
       {data[section].map((item, i) => (
         <div key={i} className="flex gap-2 items-start">
-          <div className="flex-1 space-y-1">
+          <div className="flex-1 min-w-0 space-y-1">
             <input
               value={item.text}
               onChange={(e) => updateItem(section, i, "text", e.target.value)}
-              placeholder="Text (use @name for links)"
+              placeholder="Text"
               className="w-full px-2 py-1.5 text-sm border border-neutral-300 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
             />
             <div className="flex gap-2">
               <input
                 value={item.linkKey || ""}
                 onChange={(e) => updateItem(section, i, "linkKey", e.target.value)}
-                placeholder="@mention"
+                placeholder="linked text"
                 className="w-1/3 px-2 py-1 text-xs border border-neutral-200 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
               />
               <input
                 value={item.linkUrl || ""}
                 onChange={(e) => updateItem(section, i, "linkUrl", e.target.value)}
                 placeholder="URL"
-                className="flex-1 px-2 py-1 text-xs border border-neutral-200 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
+                className="min-w-0 flex-1 px-2 py-1 text-xs border border-neutral-200 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
               />
             </div>
           </div>
+          {moveButtons(section, i)}
           <button
             onClick={() => removeItem(section, i)}
             className="text-red-500 hover:text-red-700 text-sm mt-1"
@@ -150,7 +165,7 @@ export default function HomepageEditor({ fetcher }: { fetcher: Fetcher }) {
         </div>
         {data.random.map((item, i) => (
           <div key={i} className="flex gap-2 items-start">
-            <div className="flex-1 space-y-1">
+            <div className="flex-1 min-w-0 space-y-1">
               <input
                 value={item.text}
                 onChange={(e) => updateRandom(i, "text", e.target.value)}
@@ -164,6 +179,7 @@ export default function HomepageEditor({ fetcher }: { fetcher: Fetcher }) {
                 className="w-full px-2 py-1 text-xs border border-neutral-200 dark:border-neutral-700 rounded bg-white dark:bg-neutral-800"
               />
             </div>
+            {moveButtons("random", i)}
             <button
               onClick={() => removeRandom(i)}
               className="text-red-500 hover:text-red-700 text-sm mt-1"

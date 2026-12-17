@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const data = await req.json();
   const maxOrder = await prisma.project.aggregate({ _max: { sortOrder: true } });
   await prisma.project.create({
-    data: { ...data, sortOrder: (maxOrder._max.sortOrder ?? -1) + 1 },
+    data: { ...data, sortOrder: data.sortOrder ?? (maxOrder._max.sortOrder ?? -1) + 1 },
   });
   return NextResponse.json({ ok: true });
 }
