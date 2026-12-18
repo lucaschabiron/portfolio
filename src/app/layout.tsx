@@ -5,7 +5,7 @@ import { Navbar } from "@/components/global/nav";
 import FixedLogo from "@/components/global/FixedLogo";
 import Footer from "@/components/global/Footer";
 import { ThemeProvider } from "@/components/global/ThemeProvider";
-import Script from "next/script";
+import Analytics from "@/components/global/Analytics";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -43,12 +43,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const { identity } = await getSite();
   return (
     <html lang="en" className={`${dmSans.variable} font-sans`} suppressHydrationWarning>
-      <Script
-        defer
-        src="https://cloud.umami.is/script.js"
-        data-website-id="87353d6e-d6cf-425e-9192-9e418ae16dc8"
-      />
       <body className="bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+        <Analytics />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
